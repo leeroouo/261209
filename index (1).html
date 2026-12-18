@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>重力探勘原理與作業一：重磁異常判釋</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f7f7f7;
+      --border: #e0e0e0;
+      --text: #111111;
+      --muted: #555555;
+      --accent: #000000;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      letter-spacing: 0.01em;
+    }
+
+    header {
+      border-bottom: 2px solid var(--accent);
+      padding: 3rem 1.5rem 2rem;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1px solid var(--accent);
+      padding: 0.2rem 0.6rem;
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-size: clamp(1.75rem, 3.2vw, 2.4rem);
+      font-weight: 800;
+      line-height: 1.3;
+      margin-bottom: 0.6rem;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid var(--border);
+      z-index: 100;
+    }
+
+    .nav-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    nav a:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 5rem;
+    }
+
+    section {
+      margin-bottom: 3.5rem;
+      padding-bottom: 2.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    section:last-of-type {
+      border-bottom: none;
+    }
+
+    h2 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .sec-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.8rem;
+      height: 1.8rem;
+      background: var(--accent);
+      color: var(--bg);
+      font-size: 0.85rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    h3 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin: 1.5rem 0 0.6rem;
+    }
+
+    p {
+      margin-bottom: 0.9rem;
+      color: var(--text);
+    }
+
+    ul {
+      padding-left: 1.4rem;
+      margin-bottom: 1rem;
+    }
+
+    li {
+      margin-bottom: 0.45rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 1.25rem;
+    }
+
+    .card-title {
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 0.5rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .formula-box {
+      background: var(--surface);
+      border-left: 3px solid var(--accent);
+      padding: 0.9rem 1.1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.95rem;
+      margin: 1rem 0;
+      overflow-x: auto;
+    }
+
+    .diagram-wrap {
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 1rem;
+      margin: 1.25rem 0;
+      text-align: center;
+    }
+
+    .diagram-caption {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 0.5rem;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .tab-btn {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.9rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+    }
+
+    .tab-panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 1.25rem;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.65rem 0.75rem;
+      text-align: left;
+    }
+
+    th {
+      background: var(--surface);
+      font-weight: 700;
+    }
+
+    .control-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-top: 0.75rem;
+      font-size: 0.9rem;
+    }
+
+    input[type="range"] {
+      accent-color: var(--accent);
+      flex: 1;
+      max-width: 260px;
+    }
+
+    footer {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 1.5rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    @media (max-width: 600px) {
+      header { padding: 2rem 1rem 1.5rem; }
+      main { padding: 1.5rem 1rem 3rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="tag">Geophysics Exploration · GitHub Pages</div>
+    <h1>零長彈簧、布蓋重力異常與作業一重磁判釋</h1>
+    <p class="subtitle">黑白極簡學術筆記 — 整理重力儀力學原理、背斜與斷層異常成因，以及北台灣 20 km × 20 km 測區基礎參數。</p>
+  </header>
+
+  <nav>
+    <div class="nav-inner">
+      <a href="#spring">01 零長彈簧</a>
+      <a href="#bouguer">02 布蓋重力異常</a>
+      <a href="#assignment1">03 作業一參數總覽</a>
+      <a href="#rock-table">04 岩石物性對照表</a>
+    </div>
+  </nav>
+
+  <main>
+    <!-- Section 1: Zero-Length Spring -->
+    <section id="spring">
+      <h2><span class="sec-num">1</span>零長彈簧（Zero-Length Spring）</h2>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">是什麼？</div>
+          <p>零長彈簧是指在理想數學外推下，當外力 <strong>F = 0</strong> 時，理論長度為 <strong>0</strong> 的彈簧。真實彈簧無法沒有實體長度，因此在繞製時會預先施加<strong>內部預應力（pre-tension）</strong>，讓外力 <strong>F</strong> 與彈簧總長度 <strong>L</strong> 成正比，而不是與伸長量 ΔL 成正比。</p>
+          <div class="formula-box">F = k · L （理想零長條件）</div>
+        </div>
+        <div class="card">
+          <div class="card-title">設計目的是什麼？</div>
+          <p>用於相對重力儀（例如經典的 <strong>LaCoste-Romberg 重力儀</strong>），目標是大幅提升系統<strong>靈敏度</strong>並延長<strong>自然振動週期</strong>（接近無定向平衡狀態）。如此一來，極微小的重力變化（µGal 至 mGal 等級）就能被放大為可量測的槓桿偏轉。</p>
+        </div>
+      </div>
+
+      <h3>核心原理（斜槓平衡與力矩抵消）</h3>
+      <p>在斜槓懸掛機構中，重物產生的重力力矩與擺角 θ 的正弦函數成正比；當零長彈簧斜向拉住槓桿端點時，其恢復力矩同樣呈現 sin θ 的函數關係，能在相當寬的擺角範圍內與重力力矩精確抵消。系統等效剛度接近零時，微小的 Δg 就會造成明顯偏轉，再以測微螺桿將槓桿歸零讀取刻度差。</p>
+
+      <div class="diagram-wrap">
+        <svg id="spring-svg" viewBox="0 0 600 220" width="100%" style="max-width:600px;" aria-label="零長彈簧斜槓原理示意圖">
+          <!-- Fixed wall / frame -->
+          <line x1="80" y1="30" x2="80" y2="190" stroke="#000" stroke-width="3" />
+          <line x1="65" y1="40" x2="80" y2="55" stroke="#555" stroke-width="1.5" />
+          <line x1="65" y1="70" x2="80" y2="85" stroke="#555" stroke-width="1.5" />
+          <line x1="65" y1="100" x2="80" y2="115" stroke="#555" stroke-width="1.5" />
+          <line x1="65" y1="130" x2="80" y2="145" stroke="#555" stroke-width="1.5" />
+          <line x1="65" y1="160" x2="80" y2="175" stroke="#555" stroke-width="1.5" />
+
+          <!-- Pivot point -->
+          <circle cx="80" cy="145" r="5" fill="#000" />
+          <text x="48" y="150" font-size="12" fill="#333">支點</text>
+
+          <!-- Anchor point for zero-length spring -->
+          <circle cx="80" cy="50" r="4" fill="#fff" stroke="#000" stroke-width="2" />
+          <text x="15" y="54" font-size="12" fill="#333">固定點</text>
+
+          <!-- Dynamic lever beam -->
+          <line id="lever-line" x1="80" y1="145" x2="420" y2="145" stroke="#000" stroke-width="3" />
+          <!-- Dynamic spring line -->
+          <line id="spring-line" x1="80" y1="50" x2="340" y2="145" stroke="#000" stroke-width="2" stroke-dasharray="6,4" />
+          <!-- Mass -->
+          <circle id="mass-circle" cx="420" cy="145" r="14" fill="#111" />
+          <text id="mass-label" x="444" y="150" font-size="13" font-weight="700" fill="#000">m</text>
+
+          <!-- Gravity arrow -->
+          <line id="g-arrow" x1="420" y1="159" x2="420" y2="200" stroke="#000" stroke-width="2" />
+          <polygon id="g-head" points="415,196 425,196 420,206" fill="#000" />
+          <text id="g-text" x="430" y="198" font-size="12" fill="#000">mg</text>
+
+          <!-- Spring label -->
+          <text id="spring-label" x="195" y="88" font-size="12" fill="#333">零長彈簧 (F = kL)</text>
+          <text id="angle-readout" x="120" y="168" font-size="12" fill="#555">擺角 Δθ = 0.0°</text>
+        </svg>
+        <div class="control-row" style="justify-content:center;">
+          <label for="gravity-slider">模擬微小重力變化 Δg：</label>
+          <input id="gravity-slider" type="range" min="-15" max="15" value="0" step="1" />
+          <span id="dg-value">0 µGal</span>
+        </div>
+        <div class="diagram-caption">拖曳滑桿觀察在近似中性平衡下，微小 Δg 如何轉換為槓桿偏轉角。</div>
+      </div>
+    </section>
+
+    <!-- Section 2: Bouguer Gravity Anomaly -->
+    <section id="bouguer">
+      <h2><span class="sec-num">2</span>布蓋重力異常：背斜與斷層上盤為何為正？</h2>
+      <p>布蓋重力異常剝除了緯度、高程以及測站與海平面之間多餘岩層的引力，反映的是地下密度相對於標準地殼參考值（例如 2.67 g/cm³）的水平變化。</p>
+
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="anticline">背斜構造（Anticline）</button>
+        <button class="tab-btn" data-tab="thrust">逆斷層上盤（Hanging Wall）</button>
+        <button class="tab-btn" data-tab="normal">對照：正斷層上盤</button>
+      </div>
+
+      <div id="tab-anticline" class="tab-panel active">
+        <h3>為什麼背斜通常是正異常？</h3>
+        <p>背斜是岩層向上拱起的褶皺構造，將地下深處<strong>較老、較緻密、密度較高</strong>的基盤或岩層抬升到較淺的位置，取代了原本該深度位置上<strong>密度較低的沉積層</strong>。因此在背斜軸部上方會出現<strong>質量盈餘（Δρ &gt; 0）</strong>，呈現正的布蓋重力異常。</p>
+        <div class="diagram-wrap">
+          <svg viewBox="0 0 560 150" width="100%" style="max-width:560px;" aria-label="背斜重力異常剖面示意圖">
+            <!-- Curve -->
+            <path d="M 30 45 Q 190 45 280 12 Q 370 45 530 45" fill="none" stroke="#000" stroke-width="2.5" />
+            <text x="242" y="28" font-size="11" font-weight="700" fill="#000">+Δg_B（正異常）</text>
+            <!-- Surface -->
+            <line x1="30" y1="65" x2="530" y2="65" stroke="#555" stroke-width="1.5" />
+            <!-- Anticline denser layer -->
+            <path d="M 30 125 Q 190 125 280 78 Q 370 125 530 125 L 530 140 L 30 140 Z" fill="#dcdcdc" stroke="#000" stroke-width="1.5" />
+            <text x="45" y="95" font-size="11" fill="#333">較輕沉積層 (ρ₁ 較低)</text>
+            <text x="235" y="122" font-size="11" font-weight="700" fill="#000">較緻密基盤 (ρ₂ &gt; ρ₁)</text>
+          </svg>
+        </div>
+      </div>
+
+      <div id="tab-thrust" class="tab-panel">
+        <h3>為什麼逆斷層上盤通常是正異常？</h3>
+        <p>在常見的<strong>逆斷層 / 推覆斷層</strong>構造中，<strong>上盤（Hanging Wall）向上衝升並疊覆於下盤之上</strong>，把深處較老、密度較高的岩層或基盤推高至靠近地表；下盤則相對較深，覆蓋了較厚的低密度沉積層。因此上盤上方的布蓋重力異常通常會明顯偏正（高於下盤）。</p>
+        <div class="diagram-wrap">
+          <svg viewBox="0 0 560 150" width="100%" style="max-width:560px;" aria-label="逆斷層重力異常剖面示意圖">
+            <!-- Curve -->
+            <path d="M 30 18 L 230 18 C 275 18 285 48 330 48 L 530 48" fill="none" stroke="#000" stroke-width="2.5" />
+            <text x="80" y="13" font-size="11" font-weight="700" fill="#000">上盤：+Δg_B 偏高</text>
+            <text x="380" y="42" font-size="11" fill="#555">下盤：相對偏低</text>
+            <!-- Surface -->
+            <line x1="30" y1="65" x2="530" y2="65" stroke="#555" stroke-width="1.5" />
+            <!-- Hanging wall high density -->
+            <polygon points="30,85 280,85 240,140 30,140" fill="#dcdcdc" stroke="#000" stroke-width="1.5" />
+            <!-- Footwall deeper high density -->
+            <polygon points="240,140 265,115 530,115 530,140" fill="#dcdcdc" stroke="#000" stroke-width="1.5" />
+            <!-- Fault line -->
+            <line x1="295" y1="65" x2="240" y2="140" stroke="#000" stroke-width="2.5" />
+            <text x="90" y="118" font-size="11" font-weight="700" fill="#000">上盤基盤較淺</text>
+            <text x="360" y="132" font-size="11" fill="#333">下盤基盤較深</text>
+          </svg>
+        </div>
+      </div>
+
+      <div id="tab-normal" class="tab-panel">
+        <h3>補充對照：如果是正斷層呢？</h3>
+        <p>在<strong>正斷層（Normal Fault）</strong>中，運動方向剛好相反：上盤是<strong>向下滑落</strong>的一側，堆積了較厚的低密度沉積層，因此在正斷層情況下，上盤的布蓋異常反而會呈現<strong>負異常</strong>（相對於下盤偏低）。</p>
+      </div>
+    </section>
+
+    <!-- Section 3: Assignment 1 Parameters -->
+    <section id="assignment1">
+      <h2><span class="sec-num">3</span>作業一：北台灣重磁異常推測地下構造（基礎參數）</h2>
+      <p>平坦測區尺寸為 <strong>20 km × 20 km</strong>（地表高程 0 m），以下列出資料處理與順推試算使用的已知約束條件：</p>
+      <table>
+        <thead>
+          <tr>
+            <th>參數項目</th>
+            <th>數值與說明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>測站網格</td>
+            <td>500 m 間距，共 1,681 站（41 × 41 方格）</td>
+          </tr>
+          <tr>
+            <td>剖面 P–P' 端點</td>
+            <td>P = (2.0 km, 17.5 km)，P' = (18.0 km, 4.75 km)</td>
+          </tr>
+          <tr>
+            <td>地磁場參考（IGRF-14，2026 年 12 月，中壢緯度）</td>
+            <td>總強度 F = 45,750 nT，傾角 I = 37.7°，偏角 D = −5.0°；感應器離地 2 m</td>
+          </tr>
+          <tr>
+            <td>量測雜訊（標準差）</td>
+            <td>重力約 0.1 mGal，磁力約 3 nT</td>
+          </tr>
+          <tr>
+            <td>鑽井 W1</td>
+            <td>位置 (2.5 km, 12.0 km)，深度 1.00 km 處鑽遇基盤</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Section 4: Rock Properties Table -->
+    <section id="rock-table">
+      <h2><span class="sec-num">4</span>作業一：岩石物性對照表</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>岩性</th>
+            <th>密度 (g/cm³)</th>
+            <th>磁感率 (SI)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>沉積層（砂岩、頁岩）</td>
+            <td>2.25 – 2.35（W1：2.30 ± 0.05）</td>
+            <td>&lt; 0.0005（幾乎為 0）</td>
+          </tr>
+          <tr>
+            <td>基盤（火成／變質岩）</td>
+            <td>2.62 – 2.72（W1：2.67 ± 0.03）</td>
+            <td>0.008 – 0.015（W1：約 0.012）</td>
+          </tr>
+          <tr>
+            <td>安山岩／玄武岩侵入體</td>
+            <td>2.80 – 2.95</td>
+            <td>0.02 – 0.06</td>
+          </tr>
+          <tr>
+            <td>石灰岩</td>
+            <td>2.65 – 2.75</td>
+            <td>≈ 0</td>
+          </tr>
+          <tr>
+            <td>蛇紋岩</td>
+            <td>2.55 – 2.65</td>
+            <td>0.03 – 0.08</td>
+          </tr>
+          <tr>
+            <td>熱液換質岩</td>
+            <td>2.20 – 2.45</td>
+            <td>&lt; 0.002</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    <span>地球物理探勘實習 · 黑白簡約版</span>
+    <span>可直接部署至 GitHub Pages</span>
+  </footer>
+
+  <script>
+    // Interactive zero-length spring lever simulation
+    const slider = document.getElementById('gravity-slider');
+    const dgValue = document.getElementById('dg-value');
+    const leverLine = document.getElementById('lever-line');
+    const springLine = document.getElementById('spring-line');
+    const massCircle = document.getElementById('mass-circle');
+    const massLabel = document.getElementById('mass-label');
+    const gArrow = document.getElementById('g-arrow');
+    const gHead = document.getElementById('g-head');
+    const gText = document.getElementById('g-text');
+    const angleReadout = document.getElementById('angle-readout');
+
+    const px = 80, py = 145;
+    const leverLen = 340;
+    const springAttach = 260;
+
+    slider.addEventListener('input', () => {
+      const dg = Number(slider.value);
+      const deg = dg * 0.6;
+      const rad = (deg * Math.PI) / 180;
+
+      const mx = px + leverLen * Math.cos(rad);
+      const my = py + leverLen * Math.sin(rad);
+      const sx = px + springAttach * Math.cos(rad);
+      const sy = py + springAttach * Math.sin(rad);
+
+      leverLine.setAttribute('x2', mx.toFixed(1));
+      leverLine.setAttribute('y2', my.toFixed(1));
+      springLine.setAttribute('x2', sx.toFixed(1));
+      springLine.setAttribute('y2', sy.toFixed(1));
+
+      massCircle.setAttribute('cx', mx.toFixed(1));
+      massCircle.setAttribute('cy', my.toFixed(1));
+      massLabel.setAttribute('x', (mx + 24).toFixed(1));
+      massLabel.setAttribute('y', (my + 5).toFixed(1));
+
+      const arrowTop = my + 14;
+      const arrowBot = arrowTop + 40;
+      gArrow.setAttribute('x1', mx.toFixed(1));
+      gArrow.setAttribute('x2', mx.toFixed(1));
+      gArrow.setAttribute('y1', arrowTop.toFixed(1));
+      gArrow.setAttribute('y2', arrowBot.toFixed(1));
+      gHead.setAttribute('points', `${(mx - 5).toFixed(1)},${(arrowBot - 4).toFixed(1)} ${(mx + 5).toFixed(1)},${(arrowBot - 4).toFixed(1)} ${mx.toFixed(1)},${(arrowBot + 6).toFixed(1)}`);
+      gText.setAttribute('x', (mx + 10).toFixed(1));
+      gText.setAttribute('y', (arrowBot - 2).toFixed(1));
+
+      dgValue.textContent = `${dg > 0 ? '+' : ''}${dg} µGal`;
+      angleReadout.textContent = `擺角 Δθ = ${deg > 0 ? '+' : ''}${deg.toFixed(1)}°`;
+    });
+
+    // Interactive tabs for Bouguer gravity anomaly
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        tabPanels.forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>
